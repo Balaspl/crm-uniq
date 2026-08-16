@@ -531,13 +531,6 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setIsChangesDrawerOpen(true)}
-            className="text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg border border-border-primary bg-bg-card hover:bg-bg-hover active:scale-95 transition-all text-text-secondary flex items-center gap-1.5 shadow-sm"
-          >
-            <History className="h-3.5 w-3.5" />
-            Changes
-          </button>
-          <button
             onClick={() => setIsEditModalOpen(true)}
             className="text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg border border-border-primary bg-bg-card hover:bg-bg-hover active:scale-95 transition-all text-text-secondary flex items-center gap-1.5 shadow-sm"
           >
@@ -1260,6 +1253,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
 
       {/* Floating Changes Tag */}
       <div 
+        onClick={() => setIsChangesDrawerOpen(true)}
         className="fixed right-0 top-1/2 -translate-y-1/2 bg-[#ff6b35] text-white text-[10px] font-extrabold font-mono uppercase tracking-wider py-4 px-2.5 rounded-l-md cursor-pointer hover:bg-[#e05621] transition-all shadow-lg flex flex-col justify-center items-center gap-1 writing-vertical select-none z-40" 
         style={{ writingMode: 'vertical-rl' }}
       >

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useCRMStore } from '../store/crmStore';
 import { X, Search, Clock, User } from 'lucide-react';
 
@@ -51,13 +52,13 @@ export const AuditLogsDrawer: React.FC<AuditLogsDrawerProps> = ({ isOpen, onClos
 
   const actionTypes = ['ALL', 'REGISTER_CANDIDATE', 'APPROVE_PLACEMENT', 'RECORD_PAYMENT', 'UPDATE_PROFILE', 'SOFT_DELETE_CANDIDATE'];
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop */}
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-45 bg-black/30 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm transition-opacity"
         />
       )}
 
@@ -174,6 +175,7 @@ export const AuditLogsDrawer: React.FC<AuditLogsDrawerProps> = ({ isOpen, onClos
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body
   );
 };
