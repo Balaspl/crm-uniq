@@ -3,7 +3,6 @@ import { useCRMStore } from './store/crmStore';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { DevControlPanel } from './components/DevControlPanel';
-import { AuditLogsDrawer } from './components/AuditLogsDrawer';
 import { Dashboard } from './components/Dashboard';
 import { DirectPlacement } from './components/DirectPlacement';
 import { Reports } from './components/Reports';
@@ -13,7 +12,6 @@ import { Eye, Shield, Globe } from 'lucide-react';
 
 const App: React.FC = () => {
   const { activeTab } = useCRMStore();
-  const [isAuditLogsOpen, setIsAuditLogsOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [viewMode, setViewMode] = useState<'ADMIN' | 'PUBLIC'>('ADMIN');
 
@@ -65,7 +63,6 @@ const App: React.FC = () => {
         <Sidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
-          onToggleAuditLogs={() => setIsAuditLogsOpen(!isAuditLogsOpen)}
         />
       )}
 
@@ -117,7 +114,6 @@ const App: React.FC = () => {
         {viewMode === 'ADMIN' && (
           <Navbar
             isSidebarOpen={isSidebarOpen}
-            onToggleAuditLogs={() => setIsAuditLogsOpen(!isAuditLogsOpen)}
             onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           />
         )}
@@ -128,10 +124,7 @@ const App: React.FC = () => {
         </main>
       </div>
 
-      {/* 4. Slide-out Audit Logs Sidebar Drawer */}
-      <AuditLogsDrawer isOpen={isAuditLogsOpen} onClose={() => setIsAuditLogsOpen(false)} />
-
-      {/* 5. Floating Dev Toggle Settings Widget */}
+      {/* 4. Floating Dev Toggle Settings Widget */}
       <DevControlPanel />
 
     </div>

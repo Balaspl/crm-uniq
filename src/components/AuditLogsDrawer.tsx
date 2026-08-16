@@ -5,14 +5,19 @@ import { X, Search, Clock, User } from 'lucide-react';
 interface AuditLogsDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  candidateFilter?: string;
 }
 
-export const AuditLogsDrawer: React.FC<AuditLogsDrawerProps> = ({ isOpen, onClose }) => {
+export const AuditLogsDrawer: React.FC<AuditLogsDrawerProps> = ({ isOpen, onClose, candidateFilter }) => {
   const { auditLogs } = useCRMStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
 
-  const filteredLogs = auditLogs.filter(log => {
+  const scopedLogs = candidateFilter
+    ? auditLogs.filter(log => (log.candidate_name || '').toLowerCase() === candidateFilter.toLowerCase())
+    : auditLogs;
+
+  const filteredLogs = scopedLogs.filter(log => {
     const matchesSearch =
       log.user_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       log.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -65,8 +70,10 @@ export const AuditLogsDrawer: React.FC<AuditLogsDrawerProps> = ({ isOpen, onClos
         {/* Header */}
         <div className="p-5 border-b border-border-secondary flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-lg">System Change Log</h3>
-            <p className="text-xs text-text-muted">Real-time transactional audit logs</p>
+            <h3 className="font-semibold text-lg">{candidateFilter ? 'Student Change Log' : 'System Change Log'}</h3>
+            <p className="text-xs text-text-muted">
+              {candidateFilter ? `Change history for ${candidateFilter}` : 'Real-time transactional audit logs'}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -112,7 +119,7 @@ export const AuditLogsDrawer: React.FC<AuditLogsDrawerProps> = ({ isOpen, onClos
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredLogs.length === 0 ? (
             <div className="text-center py-10 text-xs text-text-muted">
-              No system changes match the criteria.
+              {candidateFilter ? 'No changes logged for this student yet.' : 'No system changes match the criteria.'}
             </div>
           ) : (
             filteredLogs.map(log => (

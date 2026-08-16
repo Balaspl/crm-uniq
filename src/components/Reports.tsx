@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCRMStore } from '../store/crmStore';
 import type { Candidate } from '../store/crmStore';
-import { BarChart2, Calendar, Briefcase, MapPin, BookOpen, AlertCircle, DollarSign, Download, CheckCircle, Clock, X, Pencil, Save } from 'lucide-react';
+import { BarChart2, Calendar, MapPin, BookOpen, AlertCircle, DollarSign, Download, CheckCircle, Clock, X, Pencil, Save } from 'lucide-react';
 
 export const Reports: React.FC = () => {
   const { candidates, payments, updateCandidate } = useCRMStore();
@@ -137,26 +137,6 @@ export const Reports: React.FC = () => {
   };
   const monthlyStatement = getMonthlyStatement();
   const getMonthlyRows = () => monthlyStatement.map(m => [m.month, m.amount.toString()]);
-
-  // Report 6: Company-wise Placement Report
-  const getCompanyPlacements = () => {
-    const comps: Record<string, { count: number; totalCTC: number }> = {};
-    candidates.forEach(c => {
-      if (c.placement_company) {
-        const entry = comps[c.placement_company] || { count: 0, totalCTC: 0 };
-        entry.count += 1;
-        entry.totalCTC += c.annual_ctc || 0;
-        comps[c.placement_company] = entry;
-      }
-    });
-    return Object.entries(comps).map(([company, data]) => ({
-      company,
-      count: data.count,
-      avgCTC: data.count > 0 ? Math.round(data.totalCTC / data.count) : 0
-    }));
-  };
-  const companyPlacements = getCompanyPlacements();
-  const getCompanyRows = () => companyPlacements.map(c => [c.company, c.count.toString(), c.avgCTC.toString()]);
 
   // Report 7: Branch-wise Placement Report
   const getBranchPlacements = () => {
@@ -476,49 +456,6 @@ export const Reports: React.FC = () => {
           </div>
         );
 
-      // 6. Company-wise Placement Report
-      case 6:
-        return (
-          <div className="space-y-4 fade-in">
-            <div className="flex justify-between items-center">
-              <div>
-                <h4 className="text-base font-bold text-text-primary">6. Company Placement Distribution</h4>
-                <p className="text-xs text-text-muted">Analysis of companies recruiting candidates and average CTC levels achieved.</p>
-              </div>
-              <button
-                onClick={() => downloadCSV(['Company', 'Placed Count', 'Average CTC'], getCompanyRows(), 'company_placements_report')}
-                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-lg bg-bg-secondary border border-border-primary hover:bg-bg-hover text-text-secondary active:scale-95 transition-all"
-              >
-                <Download className="h-3.5 w-3.5" /> CSV
-              </button>
-            </div>
-            
-            <div className="overflow-x-auto rounded-xl border border-border-primary bg-bg-card">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-bg-secondary border-b border-border-primary font-mono uppercase text-text-secondary">
-                    <th className="p-3">Recruiting Company</th>
-                    <th className="p-3">Candidate Placed</th>
-                    <th className="p-3 text-right">Average Package (CTC)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border-secondary">
-                  {companyPlacements.map(c => (
-                    <tr key={c.company} className="hover:bg-bg-hover/20">
-                      <td className="p-3 font-bold text-accent-orange">{c.company}</td>
-                      <td className="p-3 font-mono">{c.count} student(s)</td>
-                      <td className="p-3 text-right font-bold text-text-primary">₹{c.avgCTC.toLocaleString()}</td>
-                    </tr>
-                  ))}
-                  {companyPlacements.length === 0 && (
-                    <tr><td colSpan={3} className="p-6 text-center text-text-muted">No placement records logged.</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        );
-
       // 7. Branch-wise Placement Report
       case 7:
         return (
@@ -665,7 +602,6 @@ export const Reports: React.FC = () => {
     { id: 3, label: 'Installment History Log', icon: DollarSign },
     { id: 4, label: 'Team Collection Summary', icon: BarChart2 },
     { id: 5, label: 'Monthly Statement', icon: Calendar },
-    { id: 6, label: 'Company Placements', icon: Briefcase },
     { id: 7, label: 'Branch Placements', icon: MapPin },
     { id: 8, label: 'Course Placements', icon: BookOpen },
     { id: 9, label: 'Overdue Dues Alerts', icon: AlertCircle, count: overduePayments.length },
@@ -675,7 +611,7 @@ export const Reports: React.FC = () => {
     <div className="mx-auto max-w-7xl px-6 py-8 space-y-6 fade-in text-text-primary">
       <div>
         <h1 className="text-3xl font-extrabold uppercase tracking-tight">Business Reports</h1>
-        <p className="text-xs text-text-muted mt-1">Select from the 9 specified audit and financial breakdown modules below.</p>
+        <p className="text-xs text-text-muted mt-1">Select from the 8 specified audit and financial breakdown modules below.</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">

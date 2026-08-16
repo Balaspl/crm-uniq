@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useCRMStore } from '../store/crmStore';
 import type { Candidate } from '../store/crmStore';
+import { AuditLogsDrawer } from './AuditLogsDrawer';
 import { 
   X, Plus, FileText, IndianRupee, Edit2, 
   RefreshCw, Layers, Upload, Eye, Download, Trash2, History, LogOut, CreditCard
@@ -32,6 +33,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
 
   // Global Edit Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isChangesDrawerOpen, setIsChangesDrawerOpen] = useState(false);
   const [studentPhoto, setStudentPhoto] = useState(candidate.photo || '');
   const [studentPhotoError, setStudentPhotoError] = useState('');
   
@@ -51,6 +53,11 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
 
   // Financial Tab State
   const [activeFinTab, setActiveFinTab] = useState<'REGISTRATION' | 'COURSE_FEE' | 'DOCUMENT' | 'PLACEMENT'>('PLACEMENT');
+
+  // Base Fee Screenshot Upload State
+  const [baseFeeScreenshot, setBaseFeeScreenshot] = useState('');
+  const [baseFeeScreenshotError, setBaseFeeScreenshotError] = useState('');
+  const baseFeeScreenshotInputRef = useRef<HTMLInputElement>(null);
 
   // Edit Form Fields
   const [editName, setEditName] = useState(candidate.full_name);
@@ -88,6 +95,46 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
     setEditStatus(candidate.placement_status);
     setStudentPhoto(candidate.photo || '');
   }, [candidate]);
+
+  // Load Base Fee Screenshot when candidate or active financial tab changes
+  useEffect(() => {
+    const saved = localStorage.getItem(`base_fee_screenshot_${candidate.id}_${activeFinTab}`);
+    setBaseFeeScreenshot(saved || '');
+    setBaseFeeScreenshotError('');
+  }, [candidate.id, activeFinTab]);
+
+  const handleBaseFeeScreenshotSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setBaseFeeScreenshotError('Please choose a valid image file.');
+      return;
+    }
+
+    if (file.size > 6 * 1024 * 1024) {
+      setBaseFeeScreenshotError('Image must be 6MB or smaller.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result === 'string') {
+        setBaseFeeScreenshot(result);
+        setBaseFeeScreenshotError('');
+        localStorage.setItem(`base_fee_screenshot_${candidate.id}_${activeFinTab}`, result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveBaseFeeScreenshot = () => {
+    if (confirm('Are you sure you want to remove this screenshot?')) {
+      setBaseFeeScreenshot('');
+      localStorage.removeItem(`base_fee_screenshot_${candidate.id}_${activeFinTab}`);
+    }
+  };
 
   // Payment Form Fields
   const [payAmount, setPayAmount] = useState('');
@@ -483,6 +530,13 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsChangesDrawerOpen(true)}
+            className="text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg border border-border-primary bg-bg-card hover:bg-bg-hover active:scale-95 transition-all text-text-secondary flex items-center gap-1.5 shadow-sm"
+          >
+            <History className="h-3.5 w-3.5" />
+            Changes
+          </button>
           <button
             onClick={() => setIsEditModalOpen(true)}
             className="text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg border border-border-primary bg-bg-card hover:bg-bg-hover active:scale-95 transition-all text-text-secondary flex items-center gap-1.5 shadow-sm"
@@ -955,72 +1009,125 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
                         ₹{financials.baseFee.toLocaleString()}
                       </span>
                     </div>
+
+                    {/* Base Fee Screenshot Upload */}
+                    <div>
+                      <span className="text-[10px] uppercase font-mono text-text-muted block mb-1.5">Base Fee Screenshot</span>
+                      {baseFeeScreenshot ? (
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={baseFeeScreenshot}
+                            alt="Base fee screenshot"
+                            className="h-14 w-14 object-cover rounded-lg border border-border-primary cursor-pointer"
+                            onClick={() => window.open(baseFeeScreenshot, '_blank')}
+                          />
+                          <div className="flex flex-col gap-1">
+                            <button
+                              type="button"
+                              onClick={() => baseFeeScreenshotInputRef.current?.click()}
+                              className="text-[10px] font-bold px-2 py-1 rounded bg-bg-secondary border border-border-primary hover:bg-bg-hover text-text-secondary transition-all"
+                            >
+                              Replace
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleRemoveBaseFeeScreenshot}
+                              className="text-[10px] font-bold px-2 py-1 rounded bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-500 transition-all"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => baseFeeScreenshotInputRef.current?.click()}
+                          className="flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-bg-secondary border border-dashed border-border-primary hover:bg-bg-hover text-text-secondary transition-all"
+                        >
+                          <Upload className="h-3 w-3" /> Upload Screenshot
+                        </button>
+                      )}
+                      <input
+                        ref={baseFeeScreenshotInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleBaseFeeScreenshotSelect}
+                      />
+                      {baseFeeScreenshotError && (
+                        <p className="text-[10px] text-red-500 mt-1">{baseFeeScreenshotError}</p>
+                      )}
+                    </div>
                   </div>
 
                   {/* Percentage Selector buttons shown only under PLACEMENT tab */}
-                  {activeFinTab === 'PLACEMENT' && (
-                    <div className="flex flex-col items-end gap-1.5 pt-1">
-                      <span className="text-[10px] uppercase font-mono text-text-muted">Placement %</span>
-                      <div className="flex gap-1 border border-border-primary rounded-lg p-0.5 bg-bg-primary">
-                        {[10, 15].map(pct => {
-                          const isSelected = candidate.collection_percentage === pct;
-                          return (
+                  {activeFinTab === 'PLACEMENT' && (() => {
+                    const pctPresets = candidate.candidate_type === 'DIRECT_PLACEMENT' ? [15] : [25, 28, 32, 40];
+                    const isCustomActive = candidate.collection_percentage !== undefined && !pctPresets.includes(candidate.collection_percentage);
+                    return (
+                      <div className="flex flex-col items-end gap-1.5 pt-1">
+                        <span className="text-[10px] uppercase font-mono text-text-muted">Placement %</span>
+                        <div className="flex gap-1 border border-border-primary rounded-lg p-0.5 bg-bg-primary">
+                          {pctPresets.map(pct => {
+                            const isSelected = candidate.collection_percentage === pct;
+                            return (
+                              <button
+                                key={pct}
+                                type="button"
+                                onClick={() => handleUpdatePercentage(pct)}
+                                className={`px-2 py-1 rounded text-xs font-bold transition-all ${
+                                  isSelected 
+                                    ? 'bg-[#ff6b35] text-white' 
+                                    : 'hover:bg-bg-hover text-text-secondary'
+                                }`}
+                              >
+                                {pct}%
+                              </button>
+                            );
+                          })}
+                          {isEnteringCustomPct ? (
+                            <input
+                              type="number"
+                              min="1"
+                              max="100"
+                              value={customPctValue}
+                              onChange={e => setCustomPctValue(e.target.value)}
+                              onBlur={handleSaveCustomPct}
+                              onKeyDown={e => {
+                                if (e.key === 'Enter') handleSaveCustomPct();
+                                if (e.key === 'Escape') setIsEnteringCustomPct(false);
+                              }}
+                              placeholder="%"
+                              autoFocus
+                              className="w-12 bg-bg-primary text-text-primary text-xs font-bold text-center border-0 focus:ring-1 focus:ring-accent-orange focus:outline-none rounded py-0.5"
+                            />
+                          ) : (
                             <button
-                              key={pct}
                               type="button"
-                              onClick={() => handleUpdatePercentage(pct)}
-                              className={`px-2 py-1 rounded text-xs font-bold transition-all ${
-                                isSelected 
+                              onClick={() => {
+                                setIsEnteringCustomPct(true);
+                                setCustomPctValue(
+                                  isCustomActive && candidate.collection_percentage
+                                    ? String(candidate.collection_percentage)
+                                    : ''
+                                );
+                              }}
+                              className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
+                                isCustomActive
                                   ? 'bg-[#ff6b35] text-white' 
                                   : 'hover:bg-bg-hover text-text-secondary'
                               }`}
                             >
-                              {pct}%
+                              {isCustomActive
+                                ? `${candidate.collection_percentage}%`
+                                : 'Custom'
+                              }
                             </button>
-                          );
-                        })}
-                        {isEnteringCustomPct ? (
-                          <input
-                            type="number"
-                            min="1"
-                            max="100"
-                            value={customPctValue}
-                            onChange={e => setCustomPctValue(e.target.value)}
-                            onBlur={handleSaveCustomPct}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') handleSaveCustomPct();
-                              if (e.key === 'Escape') setIsEnteringCustomPct(false);
-                            }}
-                            placeholder="%"
-                            autoFocus
-                            className="w-12 bg-bg-primary text-text-primary text-xs font-bold text-center border-0 focus:ring-1 focus:ring-accent-orange focus:outline-none rounded py-0.5"
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsEnteringCustomPct(true);
-                              setCustomPctValue(
-                                candidate.collection_percentage !== 10 && candidate.collection_percentage !== 15 && candidate.collection_percentage
-                                  ? String(candidate.collection_percentage)
-                                  : ''
-                              );
-                            }}
-                            className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
-                              candidate.collection_percentage !== 10 && candidate.collection_percentage !== 15 && candidate.collection_percentage
-                                ? 'bg-[#ff6b35] text-white' 
-                                : 'hover:bg-bg-hover text-text-secondary'
-                            }`}
-                          >
-                            {candidate.collection_percentage !== 10 && candidate.collection_percentage !== 15 && candidate.collection_percentage
-                              ? `${candidate.collection_percentage}%`
-                              : 'Custom'
-                            }
-                          </button>
-                        )}
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </div>
 
                 {/* Adjustments Sub-section */}
@@ -1479,6 +1586,13 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({
           </form>
         </div>
       )}
+
+      {/* Per-Student Change Log Drawer */}
+      <AuditLogsDrawer
+        isOpen={isChangesDrawerOpen}
+        onClose={() => setIsChangesDrawerOpen(false)}
+        candidateFilter={candidate.full_name}
+      />
 
     </div>
   );

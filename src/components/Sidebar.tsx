@@ -5,7 +5,6 @@ import {
   UserCheck,
   BarChart3,
   DatabaseBackup,
-  History,
   X,
   LogOut,
   PencilLine,
@@ -15,7 +14,6 @@ import {
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  onToggleAuditLogs: () => void;
 }
 
 const NAV_ITEMS = [
@@ -25,7 +23,7 @@ const NAV_ITEMS = [
   { key: 'BACKUP', label: 'Backup', icon: DatabaseBackup },
 ] as const;
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onToggleAuditLogs }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { activeTab, setActiveTab, currentUser, setUserRole, updateCurrentUser } = useCRMStore();
   const [isProfileEditorOpen, setIsProfileEditorOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -162,16 +160,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onToggleAudit
               </button>
             );
           })}
-
-          <div className="my-3 border-t border-border-primary" />
-
-          <button
-            onClick={onToggleAuditLogs}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition-all hover:bg-bg-hover hover:text-text-primary"
-          >
-            <History className="h-4.5 w-4.5 shrink-0" />
-            Audit Logs
-          </button>
 
         </nav>
 

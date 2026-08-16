@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { useCRMStore } from '../store/crmStore';
-import { Bell, History, Check, Trash, Menu, Sun, Moon } from 'lucide-react';
+import { Bell, Check, Trash, Menu, Sun, Moon } from 'lucide-react';
 
 interface NavbarProps {
   isSidebarOpen: boolean;
-  onToggleAuditLogs: () => void;
   onToggleSidebar: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ isSidebarOpen, onToggleAuditLogs, onToggleSidebar }) => {
+export const Navbar: React.FC<NavbarProps> = ({ isSidebarOpen, onToggleSidebar }) => {
   const {
     activeTab,
     currentUser,
@@ -75,19 +74,6 @@ export const Navbar: React.FC<NavbarProps> = ({ isSidebarOpen, onToggleAuditLogs
         {/* Right Side: Quick Actions & Profile */}
         <div className="flex items-center space-x-3">
           
-          {/* Audit Logs Sidebar Toggle */}
-          <button
-            onClick={onToggleAuditLogs}
-            className={`relative rounded-full p-2 transition-all ${
-              isDarkMode
-                ? 'text-slate-200 hover:bg-slate-700/70 hover:text-white'
-                : 'text-white/80 hover:bg-white/10 hover:text-white'
-            }`}
-            title="System Change Logs"
-          >
-            <History className="h-5 w-5" />
-          </button>
-
           {/* Notifications Dropdown */}
           <div className="relative">
             <button
