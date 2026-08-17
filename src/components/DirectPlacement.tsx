@@ -238,9 +238,12 @@ export const DirectPlacement: React.FC = () => {
   };
 
   if (isDetailModalOpen && selectedCandidate) {
+    // Always resolve the live record from the store so edits (photo, profile,
+    // payments, adjustments) reflect immediately instead of a stale snapshot.
+    const liveCandidate = candidates.find(c => c.id === selectedCandidate.id) || selectedCandidate;
     return (
       <StudentDetailView
-        candidate={selectedCandidate}
+        candidate={liveCandidate}
         onClose={() => {
           setIsDetailModalOpen(false);
           setSelectedCandidate(null);
